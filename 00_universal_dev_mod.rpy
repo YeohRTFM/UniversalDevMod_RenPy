@@ -1,20 +1,20 @@
 # =========================================================
-# MOD UNIVERSEL DEV - CHOICE DESCRIPTOR (v2)
-# A placer dans game/ : affiche l'effet de chaque choix
-# (vert = hausse, rouge = baisse) devant les options de menu.
+# UNIVERSAL DEV MOD - CHOICE DESCRIPTOR (v2)
+# Drop into game/ : shows the effect of each choice
+# (green = increase, red = decrease) in front of menu options.
 # =========================================================
 
 default persistent.dev_mod_enabled = True
 default persistent.ucd_block_external = True
-# Position de la pastille : bl (bas gauche), br, tl, tr
+# Dot position: bl (bottom left), br, tl, tr
 default persistent.ucd_pos = "bl"
 
 init -1000 python:
 
-    # ---------------- REGLAGES ----------------
-    # Mettre False pour une version publique du jeu
+    # ---------------- SETTINGS ----------------
+    # Set to False for a public release of the game
     _UCD_FORCE_DEVELOPER = True
-    # Variables pour lesquelles une hausse est MAUVAISE (affichee en rouge)
+    # Variables for which an increase is BAD (displayed in red)
     _UCD_INVERTED = ("stress", "corruption", "suspicion")
     _UCD_UP = "#4c4"
     _UCD_DOWN = "#e44"
@@ -33,7 +33,7 @@ init -1000 python:
     _UCD_TRACKED = (bool, int, float, _ucd_str)
     _UCD_PATTERN = _ucd_re.compile(
         r"^\s*(\w+(?:\s*\.\s*\w+)*)\s*(\*\*|//|[+\-*/%])?=(?!=)\s*(.+)$")
-    # Evite d'evaluer des expressions a effets de bord (aleatoire, saisie...)
+    # Avoids evaluating expressions with side effects (randomness, input...)
     _UCD_DENY = _ucd_re.compile(r"\b(renpy|random|input)\b")
 
     def _ucd_eval(expr):
@@ -46,7 +46,7 @@ init -1000 python:
         return text.replace("{", "{{").replace("[", "[[")
 
     def _ucd_fmt(name, old, new):
-        """Retourne le texte colore d'une variable modifiee, ou None."""
+        """Return the colored text for a modified variable, or None."""
         if new == old:
             return None
 
@@ -78,11 +78,11 @@ init -1000 python:
         return u"{color=%s}%s: %s{/color}" % (color, name, txt)
 
     class _UcdSim(_object):
-        """Simule un bloc de choix et memorise les variables touchees."""
+        """Simulate a choice block and remember the variables it touches."""
 
         def __init__(self):
-            self.start = _dict()   # valeurs initiales
-            self.cur = _dict()     # valeurs simulees
+            self.start = _dict()   # initial values
+            self.cur = _dict()     # simulated values
             self.end = None        # None / "return" / "jump"
 
         def run(self, nodes, depth):
@@ -113,7 +113,7 @@ init -1000 python:
         def call(self, node, depth):
             name = _ucd_eval(node.label) if node.expression else node.label
             self.enter(name, depth)
-            if self.end == "return":   # fin du call : on reprend apres
+            if self.end == "return":   # end of the call: resume afterwards
                 self.end = None
 
         def jump(self, node, depth):
@@ -181,7 +181,7 @@ init -1000 python:
 
         for i, item in enumerate(menu.items):
             label, condition, block = item[0], item[1], item[2]
-            if block is None:          # simple legende, pas un choix
+            if block is None:          # plain caption, not a choice
                 continue
 
             clean = label.split(_UCD_TAG)[0]
@@ -199,18 +199,18 @@ init -1000 python:
             renpy.write_log("UCD error: %r" % (e,))
 
 # =========================================================
-# BLOCAGE DES ACCES EXTERNES (navigateur + reseau)
-# Meilleur effort au niveau Python : ce n'est PAS un bac a sable.
-# Pour une isolation reelle, utilise aussi un pare-feu.
+# EXTERNAL ACCESS BLOCKING (browser + network)
+# Best effort at the Python level: this is NOT a sandbox.
+# For real isolation, also use a firewall.
 # =========================================================
 init -1000 python:
 
-    # ---------------- REGLAGES BLOCAGE ----------------
-    # Coupe aussi les connexions sortantes (metriques, mises a jour...)
+    # ---------------- BLOCKING SETTINGS ----------------
+    # Also cut outgoing connections (metrics, updates...)
     _UCD_BLOCK_NETWORK = True
-    # Hotes autorises malgre le blocage, ex : ("api.mon-jeu.com",)
+    # Hosts allowed despite the blocking, e.g.: ("api.my-game.com",)
     _UCD_ALLOWED_HOSTS = ()
-    # --------------------------------------------------
+    # ---------------------------------------------------
 
     import re as _ucd_re
     import errno as _ucd_errno
@@ -224,7 +224,7 @@ init -1000 python:
     _UCD_URL_RE = _ucd_re.compile(r"(?i)\b(?:https?|ftp)://|\bwww\.")
 
     def _ucd_blocking():
-        # Securise par defaut : en cas de doute, on bloque
+        # Secure by default: when in doubt, block
         try:
             return renpy.game.persistent.ucd_block_external is not False
         except Exception:
@@ -239,7 +239,7 @@ init -1000 python:
         if kind == "urls":
             try:
                 if _ucd_threading.current_thread().name == "MainThread":
-                    renpy.notify(u"Dev Mod : ouverture externe bloquee")
+                    renpy.notify(u"Dev Mod: external open blocked")
             except Exception:
                 pass
 
@@ -269,23 +269,23 @@ init -1000 python:
         if not _UCD_BLOCK_NETWORK or not _ucd_blocking():
             return False
         if not isinstance(address, tuple) or not address:
-            return False       # socket unix : local
+            return False       # unix socket: local
         return not _ucd_host_ok(address[0])
 
     def _ucd_net_error(address):
         _ucd_report("net", address)
         return _ucd_socket.error(
             _ucd_errno.ECONNREFUSED,
-            "Connexion bloquee par Universal Dev Mod")
+            "Connection blocked by Universal Dev Mod")
 
     def _ucd_install_blockers():
-        # Les originaux sont gardes en variables locales (closures) :
-        # fonctionne aussi apres un rechargement Shift+R.
+        # The originals are kept in local variables (closures):
+        # this also works after a Shift+R reload.
         if getattr(_ucd_socket, "_ucd_patched", False):
             return
         _ucd_socket._ucd_patched = True
 
-        # ---- Navigateur ----
+        # ---- Browser ----
         def wrap_browser(orig):
             def wrapper(url, *args, **kwargs):
                 if _ucd_blocking():
@@ -324,7 +324,7 @@ init -1000 python:
 
         _ucd_webbrowser.get = get
 
-        # ---- Commandes systeme contenant une URL ----
+        # ---- System commands containing a URL ----
         orig_popen = _ucd_subprocess.Popen
 
         class BlockedPopen(orig_popen):
@@ -332,7 +332,7 @@ init -1000 python:
                 if _ucd_blocking() and _ucd_has_url(args):
                     _ucd_report("urls", args)
                     raise OSError(_ucd_errno.EACCES,
-                                  "Ouverture bloquee par Universal Dev Mod")
+                                  "Open blocked by Universal Dev Mod")
                 orig_popen.__init__(self, args, *a, **k)
 
         _ucd_subprocess.Popen = BlockedPopen
@@ -358,7 +358,7 @@ init -1000 python:
 
             _ucd_os.startfile = startfile
 
-        # ---- Reseau ----
+        # ---- Network ----
         orig_connect = _ucd_socket.socket.connect
         orig_connect_ex = _ucd_socket.socket.connect_ex
         orig_sendto = _ucd_socket.socket.sendto
@@ -386,7 +386,7 @@ init -1000 python:
                 _ucd_report("net", host)
                 raise _ucd_socket.gaierror(
                     _ucd_socket.EAI_NONAME,
-                    "Resolution bloquee par Universal Dev Mod")
+                    "Resolution blocked by Universal Dev Mod")
             return orig_getaddrinfo(host, *args, **kwargs)
 
         _ucd_socket.socket.connect = connect
@@ -397,24 +397,24 @@ init -1000 python:
     _ucd_install_blockers()
 
 # =========================================================
-# INTERFACE : pastille ronde + fenetre de reglages
-# La pastille est generee en code (PNG cree en memoire) :
-# aucun fichier image a ajouter au jeu.
+# INTERFACE: round dot + settings window
+# The dot is generated in code (PNG created in memory):
+# no image file needs to be added to the game.
 # =========================================================
 init -1000 python:
 
-    # ---------------- REGLAGES INTERFACE ----------------
-    _UCD_DOT_SIZE = 26          # diametre de la pastille (pixels)
-    _UCD_MARGIN = 12            # marge par rapport au bord de l'ecran
-    _UCD_DOT_IDLE_ALPHA = 110   # opacite au repos (0-255) : discret
-    _UCD_FONT = "DejaVuSans.ttf"   # police fournie avec Ren'Py (accents OK)
+    # ---------------- INTERFACE SETTINGS ----------------
+    _UCD_DOT_SIZE = 26          # dot diameter (pixels)
+    _UCD_MARGIN = 12            # margin from the screen edge
+    _UCD_DOT_IDLE_ALPHA = 110   # idle opacity (0-255): discreet
+    _UCD_FONT = "DejaVuSans.ttf"   # font bundled with Ren'Py
     # ----------------------------------------------------
 
     import zlib as _ucd_zlib
     import struct as _ucd_struct
 
     def _ucd_circle_png(size, rgb, alpha):
-        """PNG RGBA d'un disque anti-aliase avec un fin liseré clair."""
+        """RGBA PNG of an anti-aliased disc with a thin light outline."""
         r = size / 2.0
         rows = []
         for y in range(size):
@@ -444,7 +444,7 @@ init -1000 python:
                 _ucd_circle_png(_UCD_DOT_SIZE, _rgb, _alpha),
                 "ucd_dot_%s_%s.png" % (_state, _mode))
 
-    # Etat de la fenetre (non sauvegarde : refermee a chaque lancement)
+    # Window state (not saved: closed again at every launch)
     _ucd_ui = _dict(open=False)
 
     def ucd_toggle_panel():
@@ -474,14 +474,14 @@ style ucd_button_text is ucd_text:
     selected_hover_color "#ffffff"
 
 init 999 python:
-    # Apres options.rpy, pour ne pas etre ecrase par le jeu
+    # After options.rpy, so the game does not override it
     if _UCD_FORCE_DEVELOPER:
         config.developer = True
         config.console = True
 
 init 1000 python:
 
-    # Evite les doublons apres un rechargement (Shift+R)
+    # Avoid duplicates after a reload (Shift+R)
     config.statement_callbacks[:] = [
         c for c in config.statement_callbacks
         if getattr(c, "__name__", "") != "_ucd_statement_callback"
@@ -491,7 +491,7 @@ init 1000 python:
     if "dev_mod_toggle_button" not in config.overlay_screens:
         config.overlay_screens.append("dev_mod_toggle_button")
 
-    # L'action d'ecran OpenURL est aussi neutralisee (couche supplementaire)
+    # The OpenURL screen action is also neutralized (extra layer)
     if not getattr(OpenURL, "_ucd", False):
         _ucd_RealOpenURL = OpenURL
 
@@ -513,7 +513,7 @@ init 1000 python:
     def toggle_dev_mod():
         persistent.dev_mod_enabled = not persistent.dev_mod_enabled
         try:
-            # Nettoie / met a jour le menu courant (visible au prochain affichage)
+            # Clean up / update the current menu (visible on next display)
             _ucd_process_menu()
         except Exception as e:
             renpy.write_log("UCD toggle error: %r" % (e,))
@@ -569,13 +569,13 @@ screen ucd_panel(is_left):
 
             null height 4
 
-            textbutton ("Annotations des choix : " + ("ON" if persistent.dev_mod_enabled else "OFF")):
+            textbutton ("Choice annotations: " + ("ON" if persistent.dev_mod_enabled else "OFF")):
                 style "ucd_button"
                 text_style "ucd_button_text"
                 text_idle_color ("#77ee77" if persistent.dev_mod_enabled else "#ee7777")
                 action Function(toggle_dev_mod)
 
-            textbutton ("Accès externes : " + ("BLOQUÉS" if block_on else "LIBRES") + " (" + str(blocked_count) + ")"):
+            textbutton ("External access: " + ("BLOCKED" if block_on else "FREE") + " (" + str(blocked_count) + ")"):
                 style "ucd_button"
                 text_style "ucd_button_text"
                 text_idle_color ("#77ee77" if block_on else "#ee7777")
@@ -583,26 +583,26 @@ screen ucd_panel(is_left):
 
             null height 6
 
-            text "Position de la pastille" style "ucd_text" size 13 color "#aaaaaa"
+            text "Dot position" style "ucd_text" size 13 color "#aaaaaa"
 
             grid 2 2:
                 spacing 2
-                textbutton (("> " if ucd_pos == "tl" else "   ") + "Haut gauche"):
+                textbutton (("> " if ucd_pos == "tl" else "   ") + "Top left"):
                     style "ucd_button"
                     text_style "ucd_button_text"
                     selected (ucd_pos == "tl")
                     action Function(ucd_set_pos, "tl")
-                textbutton (("> " if ucd_pos == "tr" else "   ") + "Haut droite"):
+                textbutton (("> " if ucd_pos == "tr" else "   ") + "Top right"):
                     style "ucd_button"
                     text_style "ucd_button_text"
                     selected (ucd_pos == "tr")
                     action Function(ucd_set_pos, "tr")
-                textbutton (("> " if ucd_pos == "bl" else "   ") + "Bas gauche"):
+                textbutton (("> " if ucd_pos == "bl" else "   ") + "Bottom left"):
                     style "ucd_button"
                     text_style "ucd_button_text"
                     selected (ucd_pos == "bl")
                     action Function(ucd_set_pos, "bl")
-                textbutton (("> " if ucd_pos == "br" else "   ") + "Bas droite"):
+                textbutton (("> " if ucd_pos == "br" else "   ") + "Bottom right"):
                     style "ucd_button"
                     text_style "ucd_button_text"
                     selected (ucd_pos == "br")
@@ -610,7 +610,7 @@ screen ucd_panel(is_left):
 
             null height 4
 
-            textbutton "Fermer":
+            textbutton "Close":
                 style "ucd_button"
                 text_style "ucd_button_text"
                 action Function(ucd_toggle_panel)
