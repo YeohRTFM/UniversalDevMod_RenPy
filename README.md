@@ -1,126 +1,126 @@
-# Universal Dev Mod pour Ren'Py
+# Universal Dev Mod for Ren'Py
 
-Un mod universel à glisser dans n'importe quel jeu Ren'Py. Il fait deux choses :
+A universal mod you can drop into any Ren'Py game. It does two things:
 
-1. Il active le mode développeur et affiche, **directement dans les choix de menu**, l'effet de chaque option sur les variables du jeu.
-2. Il **bloque les ouvertures externes** : pages web qui s'ouvrent toute seules (Patreon à la fermeture, etc.) et connexions réseau sortantes (métriques, mises à jour).
+1. It enables developer mode and shows, **directly in the menu choices**, the effect of each option on the game's variables.
+2. It **blocks external openings**: web pages that open on their own (Patreon on exit, etc.) and outgoing network connections (metrics, updates).
 
-### Affichage dans les choix
+### Display in choices
 
-- 🟢 **vert** : la variable augmente (ou passe à `True`)
-- 🔴 **rouge** : la variable diminue (ou passe à `False`)
-- 🟡 **jaune** : changement de texte ou de type non numérique
+- 🟢 **green**: the variable increases (or becomes `True`)
+- 🔴 **red**: the variable decreases (or becomes `False`)
+- 🟡 **yellow**: a text change or a non-numeric type change
 
-Exemple d'affichage dans un menu :
+Example of what a menu looks like:
 
 ```
-Aider le marchand   ( confiance: +2 | argent: -50 )
-Le voler            ( confiance: -3 | suspicion: +1 )
+Help the merchant   ( trust: +2 | money: -50 )
+Steal from him      ( trust: -3 | suspicion: +1 )
 ```
 
 ## Installation
 
-1. Copie `00_universal_dev_mod.rpy` dans le dossier `game/` du jeu.
-2. Lance le jeu : une pastille ronde apparaît en bas à gauche de l'écran.
-3. Pour retirer le mod, supprime simplement le fichier (et le `.rpyc` associé).
+1. Copy `00_universal_dev_mod.rpy` into the game's `game/` folder.
+2. Launch the game: a round dot appears at the bottom left of the screen.
+3. To remove the mod, simply delete the file (and its associated `.rpyc`).
 
-## Utilisation
+## Usage
 
-Une petite **pastille ronde** discrète apparaît en **bas à gauche** de l'écran (semi-transparente au repos, pleinement visible au survol) :
+A small, discreet **round dot** appears at the **bottom left** of the screen (semi-transparent when idle, fully visible on hover):
 
-- 🟢 pastille verte : annotations des choix actives
-- ⚪ pastille grise : annotations désactivées
+- 🟢 green dot: choice annotations enabled
+- ⚪ gray dot: annotations disabled
 
-Clique dessus pour ouvrir la **fenêtre de réglages** :
+Click it to open the **settings window**:
 
-| Option | Rôle |
-|--------|------|
-| **Annotations des choix** | Active ou désactive l'affichage vert/rouge dans les menus. |
-| **Accès externes** | Bloque ou libère les pages web et les connexions réseau. Le nombre entre parenthèses est le nombre de tentatives bloquées depuis le lancement. |
-| **Position de la pastille** | Haut gauche, haut droite, bas gauche ou bas droite, pour éviter le HUD du jeu. La fenêtre s'ouvre toujours du côté de la pastille. |
-| **Fermer** | Referme la fenêtre (un clic sur la pastille fait pareil). |
+| Option | Purpose |
+|--------|---------|
+| **Choice annotations** | Turns the green/red display in menus on or off. |
+| **External access** | Blocks or releases web pages and network connections. The number in parentheses is the number of attempts blocked since launch. |
+| **Dot position** | Top left, top right, bottom left or bottom right, to avoid the game's HUD. The window always opens on the same side as the dot. |
+| **Close** | Closes the window (clicking the dot does the same). |
 
-Les réglages sont mémorisés dans `persistent` (annotations, blocage et position). La fenêtre est toujours fermée au lancement du jeu. Le blocage est **actif par défaut**.
+Settings are stored in `persistent` (annotations, blocking and position). The window is always closed when the game starts. Blocking is **enabled by default**.
 
-## Raccourcis clavier
+## Keyboard shortcuts
 
-Le mod n'ajoute **aucun raccourci personnalisé** : tout passe par la pastille à l'écran. En revanche, il active le mode développeur de Ren'Py (`config.developer`), ce qui débloque les raccourcis natifs suivants :
+The mod adds **no custom shortcuts**: everything goes through the on-screen dot. However, it enables Ren'Py's developer mode (`config.developer`), which unlocks the following native shortcuts:
 
-| Raccourci | Action |
-|-----------|--------|
-| `Shift + D` | Menu développeur (labels, variables, performances...) |
-| `Shift + O` | Console (permet de lire et modifier les variables en direct) |
-| `Shift + R` | Recharger le script sans quitter le jeu |
-| `Shift + E` | Ouvrir le script courant dans l'éditeur |
-| `Shift + I` | Inspecteur de styles |
+| Shortcut | Action |
+|----------|--------|
+| `Shift + D` | Developer menu (labels, variables, performance...) |
+| `Shift + O` | Console (lets you read and modify variables live) |
+| `Shift + R` | Reload the script without leaving the game |
+| `Shift + E` | Open the current script in the editor |
+| `Shift + I` | Style inspector |
 
-Exemple dans la console (`Shift + O`) : `confiance = 10` ou `renpy.jump("chapitre2")`.
+Example in the console (`Shift + O`): `trust = 10` or `renpy.jump("chapter2")`.
 
-### Ajouter un raccourci pour le toggle (optionnel)
+### Adding a shortcut for the toggle (optional)
 
-Dans l'écran `dev_mod_toggle_button` du fichier, ajoute cette ligne (juste après `zorder 1000`) pour ouvrir ou fermer la fenêtre de réglages avec `Alt + D` :
+In the `dev_mod_toggle_button` screen of the file, add this line (right after `zorder 1000`) to open or close the settings window with `Alt + D`:
 
 ```renpy
 key "alt_K_d" action Function(ucd_toggle_panel)
 ```
 
-## Réglages
+## Settings
 
-En haut du fichier, dans la section `REGLAGES` :
+At the top of the file, in the `SETTINGS` section:
 
-| Variable | Rôle |
-|----------|------|
-| `_UCD_FORCE_DEVELOPER` | `True` force `config.developer` et `config.console`. Mets `False` pour une version publique. |
-| `_UCD_INVERTED` | Liste des variables où **monter est mauvais** (ex. `stress`, `corruption`) : leurs hausses s'affichent en rouge. |
-| `_UCD_UP` / `_UCD_DOWN` / `_UCD_NEUTRAL` | Couleurs (hexadécimal) des hausses, baisses et changements neutres. |
-| `_UCD_MAX_DEPTH` | Profondeur maximale de suivi des `call` / `jump` (8 par défaut). |
-| `_UCD_BLOCK_NETWORK` | `True` coupe aussi les connexions sortantes. `False` ne bloque que les pages web. |
-| `_UCD_ALLOWED_HOSTS` | Hôtes autorisés malgré le blocage, ex. `("api.mon-jeu.com",)` pour un jeu qui a besoin d'un serveur. |
-| `_UCD_DOT_SIZE` | Diamètre de la pastille en pixels (26 par défaut). |
-| `_UCD_DOT_IDLE_ALPHA` | Opacité de la pastille au repos, de 0 à 255 (110 par défaut). Baisse la valeur pour la rendre plus discrète. |
-| `_UCD_MARGIN` | Marge entre la pastille et le bord de l'écran. |
+| Variable | Purpose |
+|----------|---------|
+| `_UCD_FORCE_DEVELOPER` | `True` forces `config.developer` and `config.console`. Set to `False` for a public release. |
+| `_UCD_INVERTED` | List of variables where **going up is bad** (e.g. `stress`, `corruption`): their increases are displayed in red. |
+| `_UCD_UP` / `_UCD_DOWN` / `_UCD_NEUTRAL` | Colors (hexadecimal) for increases, decreases and neutral changes. |
+| `_UCD_MAX_DEPTH` | Maximum depth for following `call` / `jump` (8 by default). |
+| `_UCD_BLOCK_NETWORK` | `True` also cuts outgoing connections. `False` only blocks web pages. |
+| `_UCD_ALLOWED_HOSTS` | Hosts allowed despite the blocking, e.g. `("api.my-game.com",)` for a game that needs a server. |
+| `_UCD_DOT_SIZE` | Diameter of the dot in pixels (26 by default). |
+| `_UCD_DOT_IDLE_ALPHA` | Opacity of the dot when idle, from 0 to 255 (110 by default). Lower the value to make it more discreet. |
+| `_UCD_MARGIN` | Margin between the dot and the screen edge. |
 
-## Blocage des accès externes
+## External access blocking
 
-Quand le blocage est actif, le mod neutralise :
+When blocking is enabled, the mod neutralizes:
 
-- `webbrowser.open`, `open_new`, `open_new_tab` et `webbrowser.get()` ;
-- l'action d'écran `OpenURL` ;
-- les commandes système contenant une URL (`subprocess`, `os.system`, `os.startfile`) ;
-- les connexions réseau sortantes (`connect`, `connect_ex`, `sendto`) et la résolution DNS, sauf vers `localhost` / `127.x` ;
-- chaque tentative est écrite dans `log.txt` (`UCD blocked ...`), et une notification s'affiche pour les pages web.
+- `webbrowser.open`, `open_new`, `open_new_tab` and `webbrowser.get()`;
+- the `OpenURL` screen action;
+- system commands containing a URL (`subprocess`, `os.system`, `os.startfile`);
+- outgoing network connections (`connect`, `connect_ex`, `sendto`) and DNS resolution, except to `localhost` / `127.x`;
+- each attempt is written to `log.txt` (`UCD blocked ...`), and a notification is shown for web pages.
 
-Le jeu voit une connexion refusée ou un navigateur introuvable, ce qui est géré sans plantage par la plupart des jeux.
+The game sees a refused connection or a missing browser, which most games handle without crashing.
 
-### Ce que ce blocage ne garantit pas
+### What this blocking does not guarantee
 
-C'est un blocage **au niveau Python, dans le même processus que le jeu**. Il arrête les pratiques courantes, mais pas un code qui contourne volontairement Python (`ctypes`, bibliothèques natives, etc.). **Ce n'est pas un bac à sable.** Pour une vraie isolation :
+This is a **Python-level block, running in the same process as the game**. It stops common practices, but not code that deliberately bypasses Python (`ctypes`, native libraries, etc.). **It is not a sandbox.** For real isolation:
 
-- **Windows** : règle sortante bloquante dans le pare-feu Windows pour l'exécutable du jeu.
-- **Linux** : lancer le jeu avec `firejail --net=none` ou `unshare -n`.
-- **macOS** : un pare-feu applicatif comme LuLu ou Little Snitch.
+- **Windows**: a blocking outbound rule in Windows Firewall for the game's executable.
+- **Linux**: run the game with `firejail --net=none` or `unshare -n`.
+- **macOS**: an application firewall such as LuLu or Little Snitch.
 
-## Comment ça marche (annotations)
+## How it works (annotations)
 
-1. Un callback Ren'Py (`config.statement_callbacks`) se déclenche avant chaque `menu`.
-2. Pour chaque choix dont la condition est vraie, le mod **simule** le bloc : affectations (`$ x += 1`, `x = 5`, `x *= 2`...), `if`, `call`, `jump`, `return`.
-3. Il compare les valeurs avant/après et ajoute le résultat coloré au libellé du choix.
-4. Désactiver le mod retire proprement les annotations.
+1. A Ren'Py callback (`config.statement_callbacks`) fires before each `menu`.
+2. For each choice whose condition is true, the mod **simulates** the block: assignments (`$ x += 1`, `x = 5`, `x *= 2`...), `if`, `call`, `jump`, `return`.
+3. It compares the values before/after and appends the colored result to the choice's label.
+4. Disabling the mod cleanly removes the annotations.
 
-## Limites connues
+## Known limitations
 
-- Seules les variables `bool`, `int`, `float` et texte sont suivies (pas les listes, dictionnaires ni objets).
-- Les modifications situées **après** la fin du bloc de choix ne sont pas analysées.
-- Les expressions contenant `renpy`, `random` ou `input` sont ignorées, pour ne pas fausser l'aléatoire du jeu.
-- Les affectations multiples (`a, b = 1, 2`) sont ignorées.
-- La pastille n'apparaît pas dans le menu principal (comme tous les écrans d'overlay de Ren'Py), seulement en jeu.
-- Les jeux qui remplacent complètement l'écran `choice` peuvent afficher les annotations différemment.
-- Un jeu qui a **besoin** du réseau (multijoueur, mise à jour, serveur de comptes) cessera de fonctionner tant que le blocage est actif : passe le bouton sur **LIBRE** ou ajoute l'hôte à `_UCD_ALLOWED_HOSTS`.
+- Only `bool`, `int`, `float` and text variables are tracked (not lists, dictionaries or objects).
+- Changes located **after** the end of the choice block are not analyzed.
+- Expressions containing `renpy`, `random` or `input` are ignored, so as not to distort the game's randomness.
+- Multiple assignments (`a, b = 1, 2`) are ignored.
+- The dot does not appear in the main menu (like all Ren'Py overlay screens), only in-game.
+- Games that completely replace the `choice` screen may display the annotations differently.
+- A game that **needs** the network (multiplayer, updates, account server) will stop working while blocking is enabled: switch the button to **FREE** or add the host to `_UCD_ALLOWED_HOSTS`.
 
-## Dépannage
+## Troubleshooting
 
-Les erreurs internes du mod ne font pas planter le jeu : elles sont écrites dans `log.txt` (préfixe `UCD error`). Si tu signales un problème, joins cette ligne.
+The mod's internal errors do not crash the game: they are written to `log.txt` (prefix `UCD error`). If you report a problem, include that line.
 
-## Version publique du jeu
+## Public release of the game
 
-Avant de distribuer ton propre jeu, mets `_UCD_FORCE_DEVELOPER = False` ou retire le fichier, sinon les joueurs auront accès à la console et au menu développeur.
+Before distributing your own game, set `_UCD_FORCE_DEVELOPER = False` or remove the file, otherwise players will have access to the console and the developer menu.
